@@ -1,9 +1,5 @@
 // The blog. Posts are the Markdown files in src/posts; the file name is the address.
-import './style.css'
-import './polish.css'
-import './theme.css'
-import './type.css'
-import './writing.css'
+import './styles.css'
 import { profile } from './content.js'
 import { startDots } from './dots.js'
 import { markdown } from './markdown.js'

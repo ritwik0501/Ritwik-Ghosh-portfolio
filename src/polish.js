@@ -1,5 +1,4 @@
 // Site-wide finishing touches: navigation, scroll progress, reveals, card spotlight and footer.
-import './polish.css'
 
 const SECTIONS = [['top', 'Home'], ['about', 'About'], ['skills', 'Skills'], ['projects', 'Projects'], ['github', 'GitHub'], ['contact', 'Contact']]
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches

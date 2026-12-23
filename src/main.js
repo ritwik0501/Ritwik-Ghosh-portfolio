@@ -1,4 +1,4 @@
-import './style.css'
+import './styles.css'
 import { profile, stats, skills, projects } from './content.js'
 import { createScene } from './scene.js'
 import { playIntro } from './intro.js'
@@ -7,8 +7,6 @@ import { loadActivity } from './github.js'
 import { polish, countUp } from './polish.js'
 import { startDots } from './dots.js'
 import { addPet } from './pet.js'
-import './theme.css'
-import './type.css'
 
 const external = 'target="_blank" rel="noreferrer"'
 const heading = (plain, accent, sub) =>

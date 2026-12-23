@@ -1,5 +1,4 @@
 // GitHub activity: headline numbers and the classic heatmap. The 3D skyline is in scene.js.
-import './github.css'
 
 export const LEVEL_COLORS = ['#d8d0ae', '#9be9a8', '#40c463', '#30a14e', '#216e39']
 

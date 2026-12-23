@@ -1,6 +1,5 @@
 // Opening sequence: warp speed, particles form the name, then burst to reveal the page.
 import * as THREE from 'three'
-import './intro.css'
 
 const FOV = 50
 const COLORS = [0x0a7d3b, 0x00a843, 0x1d5fc4, 0x7a32c9, 0x1f2420]
