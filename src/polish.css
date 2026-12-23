@@ -1,0 +1,35 @@
+html { scroll-behavior: smooth; }
+::selection { background: #00c950; color: #000; }
+::-webkit-scrollbar { width: 10px; height: 8px; }
+::-webkit-scrollbar-track { background: #000; }
+::-webkit-scrollbar-thumb { background: linear-gradient(#00c950, #51a2ff); border-radius: 9px; }
+
+.nav { position: fixed; z-index: 12; top: 14px; left: 50%; translate: -50% 0; display: flex; gap: 4px; max-width: calc(100% - 20px); padding: 6px; overflow: hidden; border-radius: 99px; background: #0a0f0c80; border: 1px solid #ffffff24; -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5); }
+.nav a { padding: 5px 15px; border-radius: 99px; text-decoration: none; font-size: 14px; font-weight: 600; color: #d1d5dc; white-space: nowrap; transition: background .2s; }
+.nav a:hover { background: #ffffff1a; }
+.nav a[aria-current] { background: #00a843; color: #fff; }
+.nav i { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; transform-origin: left; transform: scaleX(var(--progress, 0)); background: linear-gradient(90deg, #00c950, #51a2ff, #c27aff); }
+
+.hero { padding-top: 80px; }
+section { scroll-margin-top: 20px; }
+
+.reveal { opacity: 0; translate: 0 36px; transition: opacity .7s, translate .7s, transform .2s; }
+.reveal.seen { opacity: 1; translate: 0 0; }
+.bars:not(.seen).reveal i::after { animation: none; width: 0; }
+
+h2 span { background: linear-gradient(90deg, #00c950, #51a2ff, #c27aff, #00c950); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 8s linear infinite; }
+@keyframes shine { to { background-position: -300% 0; } }
+
+.card { background-image: radial-gradient(260px circle at var(--mx, -999px) var(--my, -999px), #00c9502b, transparent 70%), linear-gradient(135deg, #ffffff1a, #ffffff08); }
+.grid article:hover { border-color: #05df7280; }
+
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding: 28px 0 36px; border-top: 1px solid #ffffff1f; color: #99a1af; font-size: 14px; }
+
+@media (max-width: 600px) {
+  .nav { gap: 0; padding: 4px; }
+  .nav a { padding: 4px 7px; font-size: 12px; }
+  .nav a:first-child { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}

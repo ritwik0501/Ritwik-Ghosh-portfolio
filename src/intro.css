@@ -1,0 +1,17 @@
+.intro { position: fixed; inset: 0; z-index: 20; background: #faf6e3; cursor: pointer; }
+.intro canvas { display: block; }
+.intro p { position: absolute; left: 0; right: 0; top: calc(50% + 110px); text-align: center; color: #05df72; font-weight: 700; letter-spacing: .5em; text-transform: uppercase; opacity: 0; transition: opacity .4s, letter-spacing 1s; }
+.intro.named p { opacity: 1; letter-spacing: .25em; }
+.intro button { position: absolute; right: 24px; bottom: 24px; font: inherit; color: #d1d5dc; background: #0009; border: 1px solid #364153; border-radius: 99px; padding: 6px 20px; cursor: pointer; }
+
+/* The page stays hidden under the intro, then rises into place piece by piece. */
+body.loading .hero > * { opacity: 0; }
+body.entered .hero > * { animation: rise .8s cubic-bezier(.2, .8, .2, 1) backwards; }
+body.entered .hero > :nth-child(2) { animation-delay: .1s; }
+body.entered .hero > :nth-child(3) { animation-delay: .2s; }
+body.entered .hero > :nth-child(4) { animation-delay: .3s; }
+body.entered .hero > :nth-child(5) { animation-delay: .4s; }
+body.entered .hero > :nth-child(6) { animation-delay: .5s; }
+body.entered .hero > :nth-child(7) { animation-delay: .6s; }
+body.entered .hero > :nth-child(8) { animation-delay: .7s; }
+@keyframes rise { from { opacity: 0; transform: translateY(40px) scale(.96); filter: blur(10px); } }

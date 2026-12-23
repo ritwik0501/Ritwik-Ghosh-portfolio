@@ -1,0 +1,41 @@
+/* Retro pixel type. Imported last so it wins over the other stylesheets. */
+body { font-family: 'Press Start 2P', ui-monospace, 'Courier New', monospace; font-size: 11px; line-height: 1.9; }
+h1, h2, h3 { font-family: inherit; font-weight: 400; text-transform: uppercase; line-height: 1.5; }
+h1 { font-size: clamp(24px, 5.4vw, 56px); margin-bottom: 8px; color: #fff; text-shadow: -2px 0 #000, 0 -2px #000, 3px 3px #cf492c, 6px 6px #8f2f1b, 9px 9px #000; }
+h2 { font-size: clamp(18px, 3.4vw, 32px); text-shadow: 3px 3px #bfb8b7; margin-bottom: 10px; }
+h2 span { background: none; color: #cf492c; animation: none; }
+h3 { font-size: 13px; }
+.role { font-size: clamp(12px, 2vw, 18px); text-transform: uppercase; }
+.tagline, .bio { font-size: 11px; line-height: 2.1; }
+.stats b, .gh-stats b { font-size: 24px; text-shadow: 3px 3px #bfb8b7; line-height: 1.6; }
+.stats, .gh-stats, .gh-legend, .meta, .chips li, footer, .badge, .contact > p, .heading p { font-size: 9px; }
+.grid article p { font-size: 10px; line-height: 2; }
+.grid article small { font-size: 9px; }
+.btn, .tabs button, .intro button { font-family: inherit; font-size: 10px; font-weight: 400; text-transform: uppercase; }
+.nav a { font-size: 9px; font-weight: 400; text-transform: uppercase; padding: 7px 12px; }
+.bars li { font-size: 10px; font-weight: 400; }
+.code, .code code { font-family: inherit; font-size: 10px; line-height: 2.2; }
+.intro p { font-weight: 400; font-size: 12px; }
+@media (max-width: 600px) {
+  .nav a { font-size: 7px; padding: 6px 5px; }
+  .code, .code code { font-size: 8px; }
+}
+
+/* Squishy press: things dip under the pointer and spring back. */
+.btn, .tabs button, .chips li, .stats li, .gh-stats li, .nav a { transition: scale .35s cubic-bezier(.3, 2.4, .5, 1), transform .2s, background-color .2s; }
+.btn:active, .tabs button:active, .chips li:active, .stats li:active, .gh-stats li:active, .nav a:active { scale: .9; transition-duration: .06s; }
+.sound { position: fixed; right: 16px; bottom: 16px; z-index: 13; padding: 8px 14px; font-size: 8px; }
+
+/* Pet goat */
+.pet { position: fixed; left: 0; bottom: 4px; z-index: 14; translate: 20px 0; padding: 0; border: 0; background: none; cursor: pointer; }
+.pet canvas { display: block; image-rendering: pixelated; transform-origin: 50% 100%; }
+.pet-say { position: absolute; left: 50%; bottom: calc(100% + 4px); translate: -50% 6px; white-space: nowrap; padding: 6px 10px; background: #fff; border: 3px solid #1f2420; font: 9px 'Press Start 2P', monospace; color: #1f2420; opacity: 0; transition: opacity .2s, translate .2s; pointer-events: none; }
+.pet.talking .pet-say { opacity: 1; translate: -50% 0; }
+.pet i { position: absolute; left: 50%; top: 10px; font-style: normal; font-size: 16px; color: #cf492c; pointer-events: none; animation: heart .9s ease-out both; }
+@keyframes heart { from { opacity: 1; translate: -50% 0; } to { opacity: 0; translate: calc(-50% + var(--x)) -70px; scale: 1.6; } }
+footer { padding-bottom: 90px; } /* room for the goat */
+.pet i.dust { top: auto; bottom: 0; color: #b9a87a; font-size: 14px; animation: dust .5s ease-out both; }
+.pet i.sleep { left: 78%; top: -4px; color: #1d5fc4; font: 11px 'Press Start 2P', monospace; animation: heart 1.6s ease-out both; }
+@keyframes dust { from { opacity: 1; translate: -50% 0; } to { opacity: 0; translate: calc(-50% + var(--x)) -14px; scale: 1.8; } }
+.snack { position: fixed; bottom: 6px; z-index: 13; pointer-events: none; image-rendering: pixelated; animation: drop .45s cubic-bezier(.5, 0, 1, .6) both; }
+@keyframes drop { from { translate: 0 var(--fall); rotate: -200deg; } }
