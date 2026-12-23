@@ -1,0 +1,35 @@
+/* Apple-style "liquid glass" for the project cards. The 3D models sit on a canvas
+   behind the page, so only the text panel blurs; the model area stays crystal clear. */
+#projects { position: relative; }
+/* Colour behind the cards gives the glass something to bend. */
+#projects::before { content: ''; position: absolute; inset: 120px 0 40px; z-index: -1; pointer-events: none; filter: blur(30px); background: radial-gradient(circle at 12% 30%, #5ee89a99, transparent 24%), radial-gradient(circle at 50% 75%, #b48cff80, transparent 26%), radial-gradient(circle at 88% 28%, #6fb6ff99, transparent 24%), radial-gradient(circle at 75% 85%, #ffb36b80, transparent 22%); }
+
+.grid article {
+  border-radius: 30px;
+  border: 1px solid #ffffffb0;
+  box-shadow: 0 24px 48px -16px #2a365040, 0 4px 14px #2a36501a, inset 0 1px 1px #fff, inset 0 -1px 1px #ffffff90, inset 0 0 28px #ffffff55;
+  transition: opacity .7s, translate .7s, transform .45s cubic-bezier(.3, 1.6, .5, 1), box-shadow .3s;
+}
+.grid article:hover { transform: translateY(-8px); border-color: #fff; box-shadow: 0 34px 60px -18px #2a365055, inset 0 1px 1px #fff, inset 0 0 36px #ffffff80; }
+
+/* Frosted panel under the text. */
+.grid article::before {
+  inset: 214px 8px 8px;
+  border: 1px solid #ffffffc0;
+  border-radius: 24px;
+  background: linear-gradient(160deg, #ffffffa8, #ffffff4d 55%, #ffffff80);
+  box-shadow: inset 0 1px 1px #fff, inset 0 -8px 20px #ffffff40, 0 6px 20px #2a365014;
+  -webkit-backdrop-filter: blur(24px) saturate(1.9) brightness(1.06);
+  backdrop-filter: blur(24px) saturate(1.9) brightness(1.06);
+}
+/* Light catching the rim, and a sheen that follows the pointer. */
+.grid article::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  padding: 1.5px;
+  background: radial-gradient(220px circle at var(--mx, 20%) var(--my, 0%), #fff, transparent 70%), linear-gradient(135deg, #fff, #ffffff10 30%, #ffffff10 70%, #ffffffd0);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+.grid article small, .grid article h3, .grid article p, .grid article .chips, .grid article .btn { margin-inline: 4px; }
+.grid article .chips li, .grid article .btn { border-radius: 99px; border-color: #fff; }
