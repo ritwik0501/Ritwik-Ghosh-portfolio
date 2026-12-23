@@ -7,6 +7,7 @@ import { loadActivity } from './github.js'
 import { polish, countUp } from './polish.js'
 import { startDots } from './dots.js'
 import { addPet } from './pet.js'
+import { addFestive } from './festive.js'
 
 const external = 'target="_blank" rel="noreferrer"'
 const heading = (plain, accent, sub) =>
@@ -149,6 +150,7 @@ enableCodeRain()
 
 loadActivity(document.querySelector('.github'), profile.github, (days, offset) => scene?.setActivity(days, offset))
 addPet()
+addFestive()
 
 // Browser tab icon: the profile picture, cropped to a circle.
 const face = new Image()
