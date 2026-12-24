@@ -1,6 +1,6 @@
-// Christmas season only: falling snow, and Santa flying past in a sleigh, dropping presents.
+// Christmas season only: a cap on the photo, falling snow, and Santa flying past in a sleigh.
 const SCALE = 4
-const PALETTE = { R: '#d62f2f', W: '#ffffff', S: '#f0b48c', K: '#1f2420', B: '#8a5a2b', D: '#5e3b1a', Y: '#e8b422', G: '#0a7d3b' }
+const PALETTE = { R: '#d62f2f', W: '#ffffff', S: '#f0b48c', K: '#1f2420', B: '#8a5a2b', D: '#5e3b1a', Y: '#e8b422', G: '#0a7d3b', M: '#a81f24' }
 
 const REINDEER = [
   '.......D.D.',
@@ -82,10 +82,44 @@ function crystalFlake() {
   return canvas
 }
 
+// The Santa cap on the profile photo: smooth shapes (in a 120 x 90 box) sampled into pixels.
+const CAP_SHAPES = [
+  ['R', 'M14 66 C18 30 40 6 66 8 C90 10 106 30 108 56 L97 58 C93 42 86 34 78 33 C88 44 92 54 94 66 Z'],
+  ['M', 'M66 8 C90 10 106 30 108 56 L97 58 C95 36 84 18 66 8 Z'],
+  ['W', 'M16.5 60 H91.5 A10.5 10.5 0 0 1 91.5 81 H16.5 A10.5 10.5 0 0 1 16.5 60 Z'],
+  ['W', 'M92 62 A12 12 0 1 0 116 62 A12 12 0 1 0 92 62 Z'],
+]
+
+function capPixels(columns = 26, rows = 18) {
+  const ctx = document.createElement('canvas').getContext('2d')
+  const cell = 120 / columns
+  const shapes = CAP_SHAPES.map(([letter, path]) => [letter, new Path2D(path)])
+  return Array.from({ length: rows }, (_, y) =>
+    Array.from({ length: columns }, (_, x) => {
+      // Later shapes sit on top of earlier ones.
+      const hit = shapes.findLast(([, path]) => ctx.isPointInPath(path, (x + 0.5) * cell, (y + 0.5) * cell))
+      return hit ? hit[0] : '.'
+    }).join(''),
+  )
+}
+
+// It sits on the photo, so it moves and tilts with it.
+function wearCap() {
+  const photo = document.querySelector('.photo')
+  if (!photo) return
+  const cap = sprite(capPixels())
+  cap.className = 'santa-cap'
+  cap.setAttribute('aria-hidden', 'true')
+  cap.style.cssText = 'position:absolute;z-index:2;left:18.5%;top:-19.5%;width:71%;pointer-events:none;image-rendering:pixelated;filter:drop-shadow(0 4px 4px rgb(0 0 0 / .35))'
+  photo.append(cap)
+}
+
 export function addFestive() {
   const today = new Date()
   const season = today.getMonth() === 11 || (today.getMonth() === 0 && today.getDate() <= 6)
-  if (!season || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  if (!season) return
+  wearCap()
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return // cap only: nothing moving
 
   const canvas = document.createElement('canvas')
   canvas.className = 'festive'
