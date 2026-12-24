@@ -1,3 +1,4 @@
+import { createCoder } from './coder.js'
 import * as THREE from 'three'
 import { LEVEL_COLORS } from './github.js'
 
@@ -292,6 +293,10 @@ function skylineActor() {
   const group = new THREE.Group()
   const city = new THREE.Group()
   group.add(city)
+  const coder = createCoder()
+  coder.group.scale.setScalar(0.34) // about four days of the graph tall
+  coder.group.visible = false // until there is a graph to sit on
+  city.add(coder.group)
   const box = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0) // grows upwards from the floor
   let towers = []
   let weeks = 53
@@ -311,6 +316,9 @@ function skylineActor() {
       // Square root keeps quiet days visible next to the busiest one.
       return { mesh, week, height: day.count ? 1 + Math.sqrt(day.count / max) * 9 : 0.25 }
     })
+    // Front corner of the graph, at the newest week.
+    coder.group.position.set((weeks - 1) / 2 - 1.5, 0.25, 3.5)
+    coder.group.visible = true
   }
 
   return {
@@ -324,6 +332,7 @@ function skylineActor() {
       city.position.y = -0.25
       if (!towers.length) return
       born ??= t
+      coder.update(t)
       for (const { mesh, week, height } of towers) {
         // Towers rise in a sweep from the oldest week, then a gentle wave runs across them.
         const p = clamp01((t - born - week * 0.025) / 0.8)
