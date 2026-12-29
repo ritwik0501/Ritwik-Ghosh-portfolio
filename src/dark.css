@@ -1,0 +1,40 @@
+/* Night mode. Imported last, so these replace the colours of the light theme. */
+.theme-switch { position: fixed; right: 16px; bottom: 58px; z-index: 13; padding: 8px 14px; font-size: 8px; }
+
+:root[data-theme='dark'] { color-scheme: dark; --paper: #080a1a; --ink: #e8ecff; --soft: #a9b0cf; --green: #3ddc7f; --line: #ffffff21; }
+[data-theme='dark'] body::before { background: radial-gradient(circle at 18% 28%, #3b4fd933, transparent 34%), radial-gradient(circle at 82% 45%, #1fa37a24, transparent 32%), radial-gradient(circle at 45% 85%, #8b3fd924, transparent 34%); }
+[data-theme='dark'] h2 { text-shadow: 3px 3px #3a3f63; }
+[data-theme='dark'] .stats b, [data-theme='dark'] .gh-stats b { text-shadow: 3px 3px #2c3052; }
+[data-theme='dark'] .stats li:nth-child(2) b { color: #6fb6ff; }
+[data-theme='dark'] .stats li:nth-child(4) b { color: #c99bff; }
+[data-theme='dark'] h2 span { color: #ff7a5c; }
+[data-theme='dark'] .code em { color: #c99bff; }
+
+[data-theme='dark'] :is(.card, .btn, .tabs button, .chips li, .stats li, .bars, .gh-stats li, .grid article::before) {
+  background-image: linear-gradient(135deg, #ffffff17, #ffffff08);
+  box-shadow: inset 0 1px 0 #ffffff1f, 0 8px 28px #0006;
+}
+[data-theme='dark'] .card { background-image: radial-gradient(260px circle at var(--mx, -999px) var(--my, -999px), #3ddc7f26, transparent 70%), linear-gradient(135deg, #ffffff17, #ffffff08); }
+[data-theme='dark'] :is(.btn.primary, .tabs button[aria-pressed='true'], .badge, .nav a[aria-current]) { background: #12804a; border-color: #12804a; color: #fff; }
+[data-theme='dark'] .nav { background: #12152bcc; box-shadow: 0 6px 24px #0007; }
+[data-theme='dark'] .nav a:hover:not([aria-current]) { background: #ffffff14; }
+[data-theme='dark'] .bars i { background: #ffffff1c; }
+[data-theme='dark'] .intro { background: var(--paper); }
+
+/* Project cards: smoked glass instead of frosted white. */
+[data-theme='dark'] .grid article { background: none; border-color: #ffffff30; box-shadow: 0 24px 48px -16px #000a, inset 0 1px 1px #ffffff40, inset 0 0 28px #ffffff0d; }
+[data-theme='dark'] .grid article:hover { border-color: #ffffff80; box-shadow: 0 34px 60px -18px #000c, inset 0 1px 1px #ffffff60, inset 0 0 36px #ffffff14; }
+[data-theme='dark'] .grid article::before { background: linear-gradient(160deg, #ffffff1f, #ffffff0a 55%, #ffffff14); border-color: #ffffff30; box-shadow: inset 0 1px 1px #ffffff30, 0 6px 20px #0005; backdrop-filter: blur(24px) saturate(1.7); }
+[data-theme='dark'] .grid article::after { opacity: .5; }
+[data-theme='dark'] :is(.grid article .chips li, .grid article .btn) { border-color: #ffffff40; }
+[data-theme='dark'] #projects::before { opacity: .45; }
+
+[data-theme='dark'] :is(.gh-grid i[data-level], .gh-legend i) { background: #1b2036; }
+[data-theme='dark'] :is(.gh-grid i[data-level='1'], .gh-legend i:nth-of-type(2)) { background: #0e4429; }
+[data-theme='dark'] :is(.gh-grid i[data-level='2'], .gh-legend i:nth-of-type(3)) { background: #006d32; }
+[data-theme='dark'] :is(.gh-grid i[data-level='3'], .gh-legend i:nth-of-type(4)) { background: #26a641; }
+[data-theme='dark'] :is(.gh-grid i[data-level='4'], .gh-legend i:nth-of-type(5)) { background: #39d353; }
+
+[data-theme='dark'] .post code { background: #ffffff1a; }
+[data-theme='dark'] .post pre { background: #000000a6; }
+[data-theme='dark'] .post pre code { background: none; }

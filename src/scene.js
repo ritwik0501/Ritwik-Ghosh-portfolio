@@ -1,3 +1,4 @@
+import { isDark } from './themeswitch.js'
 import { createCoder } from './coder.js'
 import * as THREE from 'three'
 import { LEVEL_COLORS } from './github.js'
@@ -10,7 +11,17 @@ const FOV = 35
 const solid = (color) => new THREE.MeshStandardMaterial({ color, roughness: 0.35, metalness: 0.2 })
 const glow = (color, opacity = 0.5) => new THREE.LineBasicMaterial({ color, transparent: true, opacity })
 
-function textSprite(text, color = '#1f2420') {
+// Dark details (labels, dots) that must turn pale on the night background.
+const inkMaterials = []
+function inked(material) {
+  inkMaterials.push(material)
+  material.color.set(isDark() ? 0xe8ecff : 0x1f2420)
+  return material
+}
+addEventListener('themechange', () => inkMaterials.forEach((m) => m.color.set(isDark() ? 0xe8ecff : 0x1f2420)))
+
+// Without a colour of its own a label follows the theme.
+function textSprite(text, color) {
   const canvas = document.createElement('canvas')
   canvas.width = 512
   canvas.height = 128
@@ -18,11 +29,12 @@ function textSprite(text, color = '#1f2420') {
   ctx.font = "40px 'Press Start 2P', monospace"
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  ctx.fillStyle = color
+  ctx.fillStyle = color ?? '#fff' // white takes the material's tint
   ctx.fillText(text, 256, 64, 500)
   const map = new THREE.CanvasTexture(canvas)
   map.colorSpace = THREE.SRGBColorSpace
-  return new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false }))
+  const material = new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false })
+  return new THREE.Sprite(color ? material : inked(material))
 }
 
 // Every actor is modelled in a 2 x 2 box, then scaled to fit its slot on the page.
@@ -36,7 +48,7 @@ function haloActor() {
     ring.add(new THREE.Mesh(new THREE.TorusGeometry(radius, 0.006, 8, 128), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.55 })))
     // A comet: one bright head followed by a shrinking tail.
     const comet = Array.from({ length: 14 }, (_, k) => {
-      const dot = new THREE.Mesh(new THREE.SphereGeometry(0.045 * (1 - k / 16), 12, 8), new THREE.MeshBasicMaterial({ color: k ? color : 0x1f2420 }))
+      const dot = new THREE.Mesh(new THREE.SphereGeometry(0.045 * (1 - k / 16), 12, 8), k ? new THREE.MeshBasicMaterial({ color }) : inked(new THREE.MeshBasicMaterial()))
       ring.add(dot)
       return dot
     })
@@ -79,7 +91,7 @@ function networkActor() {
   const edges = links.flatMap(([a, b]) => [points[a], points[b]])
   group.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(edges), glow(GREEN, 0.35)))
   const packets = links.map(() => {
-    const m = new THREE.Mesh(new THREE.SphereGeometry(0.028), new THREE.MeshBasicMaterial({ color: 0x1f2420 }))
+    const m = new THREE.Mesh(new THREE.SphereGeometry(0.028), inked(new THREE.MeshBasicMaterial()))
     group.add(m)
     return m
   })
@@ -272,7 +284,7 @@ function globeActor() {
     const mid = home.clone().add(end).normalize().multiplyScalar(1 + home.distanceTo(end) * 0.35)
     const curve = new THREE.QuadraticBezierCurve3(home, mid, end)
     spin.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(48)), glow(BLUE)))
-    const packet = new THREE.Mesh(new THREE.SphereGeometry(0.022), new THREE.MeshBasicMaterial({ color: 0x1f2420 }))
+    const packet = new THREE.Mesh(new THREE.SphereGeometry(0.022), inked(new THREE.MeshBasicMaterial()))
     spin.add(packet)
     return { curve, packet }
   })

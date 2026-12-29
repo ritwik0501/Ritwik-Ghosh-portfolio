@@ -3,6 +3,7 @@ import './styles.css'
 import { profile } from './content.js'
 import { startDots } from './dots.js'
 import { markdown } from './markdown.js'
+import { addThemeSwitch } from './themeswitch.js'
 
 const files = import.meta.glob('./posts/*.md', { query: '?raw', import: 'default', eager: true })
 
@@ -71,3 +72,4 @@ document.body.classList.add('writing')
 document.querySelector('#scene').remove()
 document.querySelector('#app').innerHTML = `${page}<footer><a href="/">← Portfolio</a><a href="/writing">Writing</a></footer>`
 startDots()
+addThemeSwitch()

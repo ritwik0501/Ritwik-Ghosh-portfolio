@@ -1,4 +1,6 @@
 // Background dot grid: dots ripple gently, then swell, brighten and part around the pointer.
+import { isDark } from './themeswitch.js'
+
 const GAP = 30
 const REACH = 160
 
@@ -39,11 +41,12 @@ export function startDots() {
           kickX += (rx / d) * hit * 16
           kickY += (ry / d) * hit * 16
         }
+        const night = isDark()
         ctx.fillStyle = lift > 0.05
-          ? `rgb(10 125 59 / ${0.3 + lift * 0.7})`
+          ? `rgb(${night ? '61 220 127' : '10 125 59'} / ${0.3 + lift * 0.7})`
           : near > 0.05
           ? `rgb(${Math.round(110 - 100 * near)} ${Math.round(115 + 10 * near)} ${Math.round(80 - 20 * near)} / ${0.4 + near * 0.6})`
-          : `rgb(120 105 55 / ${0.17 + wave * 0.18})`
+          : `rgb(${night ? '150 165 230' : '120 105 55'} / ${0.17 + wave * 0.18})`
         ctx.beginPath()
         ctx.arc(x + (dx / distance) * push + kickX, y + (dy / distance) * push + kickY, 1.2 + near * 2.2 + lift * 3, 0, Math.PI * 2)
         ctx.fill()
@@ -59,6 +62,7 @@ export function startDots() {
     draw(0)
   }
   addEventListener('resize', resize)
+  addEventListener('themechange', () => draw(0))
   resize()
   if (calm) return
 

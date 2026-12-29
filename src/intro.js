@@ -1,4 +1,5 @@
 // Opening sequence: warp speed, particles form the name, then burst to reveal the page.
+import { isDark } from './themeswitch.js'
 import * as THREE from 'three'
 
 const FOV = 50
@@ -71,10 +72,11 @@ export function playIntro(name, done) {
   const particles = Array.from({ length: count }, (_, i) => {
     const angle = Math.random() * Math.PI * 2
     const radius = 60 + Math.random() * Math.max(innerWidth, innerHeight)
-    color.setHex(COLORS[i % COLORS.length])
+    const tone = COLORS[i % COLORS.length]
+    color.setHex(isDark() && tone === 0x1f2420 ? 0xe8ecff : tone)
     color.toArray(colors, i * 3)
     color.toArray(lineColors, i * 6)
-    color.setHex(0xfaf6e3).toArray(lineColors, i * 6 + 3) // the tail fades into the paper
+    color.setHex(isDark() ? 0x080a1a : 0xfaf6e3).toArray(lineColors, i * 6 + 3) // the tail fades into the paper
     return {
       x: Math.cos(angle) * radius,
       y: Math.sin(angle) * radius,
@@ -167,7 +169,7 @@ export function playIntro(name, done) {
 
     overlay.classList.toggle('named', t > FORM - 0.4 && t < BURST)
     // The black backdrop clears during the burst, revealing the page.
-    overlay.style.backgroundColor = `rgb(250 246 227 / ${1 - clamp(burst * 1.6)})`
+    overlay.style.backgroundColor = `rgb(${isDark() ? '8 10 26' : '250 246 227'} / ${1 - clamp(burst * 1.6)})`
     renderer.domElement.style.opacity = 1 - clamp((burst - 0.6) / 0.4)
     renderer.render(scene, camera)
   })

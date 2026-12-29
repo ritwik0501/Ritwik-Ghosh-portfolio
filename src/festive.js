@@ -1,4 +1,7 @@
 // Christmas season only: a cap on the photo, falling snow, and Santa flying past in a sleigh.
+import { addSnowCaps } from './snowcaps.js'
+import { isDark } from './themeswitch.js'
+
 const SCALE = 4
 const PALETTE = { R: '#d62f2f', W: '#ffffff', S: '#f0b48c', K: '#1f2420', B: '#8a5a2b', D: '#5e3b1a', Y: '#e8b422', G: '#0a7d3b', M: '#a81f24' }
 
@@ -59,25 +62,44 @@ function softFlake() {
   return canvas
 }
 
-function crystalFlake() {
+// Each crystal has six identical arms. The designs differ in branches, tips and centre.
+const CRYSTALS = [
+  { branches: [[-12, 8], [-20, 6]] }, // fern
+  { branches: [[-18, 10]], hub: 9 }, // star with a hexagon centre
+  { branches: [], tips: 4.5 }, // spokes ending in dots
+  { branches: [[-8, 5], [-15, 8], [-22, 4]] }, // feathery
+  { branches: [[-22, 7]], tips: 3, hub: 15 }, // wheel
+  { branches: [], weight: 9 }, // chunky asterisk
+]
+
+function crystalFlake({ branches, tips, hub, weight = 3 }, color) {
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = 64
   const ctx = canvas.getContext('2d')
   ctx.translate(32, 32)
-  ctx.strokeStyle = '#8db8e8'
-  ctx.lineWidth = 3
-  ctx.lineCap = 'round'
+  ctx.strokeStyle = ctx.fillStyle = color
+  ctx.lineWidth = weight
+  ctx.lineCap = ctx.lineJoin = 'round'
   for (let arm = 0; arm < 6; arm++) {
     ctx.rotate(Math.PI / 3)
     ctx.beginPath()
     ctx.moveTo(0, 0)
-    ctx.lineTo(0, -28)
-    for (const [at, reach] of [[-12, 8], [-20, 6]]) {
+    ctx.lineTo(0, -27)
+    for (const [at, reach] of branches) {
       ctx.moveTo(-reach, at - reach * 0.7)
       ctx.lineTo(0, at)
       ctx.lineTo(reach, at - reach * 0.7)
     }
+    if (hub) {
+      ctx.moveTo(0, -hub)
+      ctx.lineTo(hub * 0.866, -hub / 2)
+    }
     ctx.stroke()
+    if (tips) {
+      ctx.beginPath()
+      ctx.arc(0, -27, tips, 0, Math.PI * 2)
+      ctx.fill()
+    }
   }
   return canvas
 }
@@ -119,6 +141,7 @@ export function addFestive() {
   const season = today.getMonth() === 11 || (today.getMonth() === 0 && today.getDate() <= 6)
   if (!season) return
   wearCap()
+  addSnowCaps(document.querySelector('#app'))
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return // cap only: nothing moving
 
   const canvas = document.createElement('canvas')
@@ -129,22 +152,31 @@ export function addFestive() {
   const ctx = canvas.getContext('2d')
 
   const soft = softFlake()
-  const crystal = crystalFlake()
-  // depth runs from 0 (far: tiny, slow, faint) to 1 (near: larger and faster).
+  // Each design twice: blue for the pale page, near white for the night one.
+  const crystals = CRYSTALS.map((design) => ['#7fade4', '#eaf2ff'].map((color) => crystalFlake(design, color)))
+  // Three sizes: [share of all flakes, smallest, range, fall speed, opacity].
+  const SIZES = [
+    [0.55, 3, 4, 24, 0.6], // small: soft specks
+    [0.33, 9, 6, 38, 0.85], // medium
+    [0.12, 20, 12, 54, 1], // big
+  ]
   const flake = (anywhere) => {
-    const depth = Math.random() ** 2 // mostly distant flakes
-    const isCrystal = depth > 0.55
+    let pick = Math.random()
+    const size = SIZES.find(([share]) => (pick -= share) < 0) ?? SIZES[0]
+    const [, smallest, range, speed, alpha] = size
+    const isSmall = size === SIZES[0]
     return {
       x: Math.random() * innerWidth,
-      y: anywhere ? Math.random() * innerHeight : -20 - Math.random() * 40,
-      size: isCrystal ? 9 + depth * 9 : 4 + depth * 7,
-      speed: 22 + depth * 42,
+      y: anywhere ? Math.random() * innerHeight : -40 - Math.random() * 40,
+      size: smallest + Math.random() * range,
+      speed: speed + Math.random() * 14,
       sway: 8 + Math.random() * 18,
       rate: 0.4 + Math.random() * 0.7,
       phase: Math.random() * 7,
       spin: (Math.random() - 0.5) * 0.9,
-      alpha: 0.55 + depth * 0.45,
-      image: isCrystal ? crystal : soft,
+      alpha: alpha * (0.4 + Math.random() * 0.6), // some close and bright, some faint
+      // A few of the small ones are tiny asterisks rather than specks.
+      image: isSmall ? (Math.random() < 0.3 ? crystals.at(-1) : [soft, soft]) : crystals[Math.floor(Math.random() * (crystals.length - 1))],
     }
   }
   let flakes = []
@@ -155,7 +187,7 @@ export function addFestive() {
     canvas.width = innerWidth * ratio
     canvas.height = innerHeight * ratio
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
-    flakes = Array.from({ length: Math.min(220, Math.round(innerWidth / 6)) }, () => flake(true))
+    flakes = Array.from({ length: Math.min(180, Math.round(innerWidth / 7)) }, () => flake(true))
   }
   addEventListener('resize', resize)
   resize()
@@ -178,14 +210,14 @@ export function addFestive() {
     for (const [i, f] of flakes.entries()) {
       f.y += f.speed * dt
       f.x += wind * (f.speed / 60) * dt
-      if (f.y > innerHeight + 20) flakes[i] = flake(false)
+      if (f.y > innerHeight + 40) flakes[i] = flake(false)
       else if (f.x < -20) f.x += innerWidth + 40
       else if (f.x > innerWidth + 20) f.x -= innerWidth + 40
       ctx.save()
       ctx.globalAlpha = f.alpha
       ctx.translate(f.x + Math.sin(t * f.rate + f.phase) * f.sway, f.y)
       ctx.rotate(t * f.spin + f.phase)
-      ctx.drawImage(f.image, -f.size / 2, -f.size / 2, f.size, f.size)
+      ctx.drawImage(f.image[isDark() ? 1 : 0], -f.size / 2, -f.size / 2, f.size, f.size)
       ctx.restore()
     }
     ctx.imageSmoothingEnabled = false // Santa stays crisp pixel art

@@ -8,6 +8,7 @@ import { polish, countUp } from './polish.js'
 import { startDots } from './dots.js'
 import { addPet } from './pet.js'
 import { addFestive } from './festive.js'
+import { addThemeSwitch } from './themeswitch.js'
 
 const external = 'target="_blank" rel="noreferrer"'
 const heading = (plain, accent, sub) =>
@@ -151,6 +152,7 @@ enableCodeRain()
 loadActivity(document.querySelector('.github'), profile.github, (days, offset) => scene?.setActivity(days, offset))
 addPet()
 addFestive()
+addThemeSwitch()
 
 // Browser tab icon: the profile picture, cropped to a circle.
 const face = new Image()
