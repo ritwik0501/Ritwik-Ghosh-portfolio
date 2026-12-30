@@ -151,6 +151,23 @@ function wearCap() {
   photo.append(cap)
 }
 
+// Flakes are wiped from these, so the snow seems to fall behind them and their text stays clear.
+const SOLID = '.card, .bars, .stats li, .gh-stats li, .grid article, .nav'
+
+function wipeSnow(ctx) {
+  ctx.save()
+  ctx.globalCompositeOperation = 'destination-out'
+  ctx.fillStyle = '#000'
+  for (const el of document.querySelectorAll(SOLID)) {
+    const box = el.getBoundingClientRect()
+    if (!box.width || box.bottom < 0 || box.top > innerHeight) continue
+    ctx.beginPath()
+    ctx.roundRect(box.left, box.top, box.width, box.height, parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0)
+    ctx.fill()
+  }
+  ctx.restore()
+}
+
 // 0 before `from`, 1 after `to`, easing in and out very gently between.
 const ramp = (from, to, value) => {
   const x = Math.min(Math.max((value - from) / (to - from), 0), 1)
@@ -252,6 +269,7 @@ export function addFestive() {
       ctx.drawImage(mist, -puff / 2, -puff / 2, puff, puff)
       ctx.restore()
     }
+    wipeSnow(ctx) // before Santa, who still flies in front of everything
     ctx.imageSmoothingEnabled = false // Santa stays crisp pixel art
 
     if (!flight && (wait -= dt) <= 0) flight = { x: -length, drop: 0 }

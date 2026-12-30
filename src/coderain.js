@@ -132,7 +132,7 @@ export function enableCodeRain() {
   }
 
   addEventListener('click', (e) => {
-    if (e.detail === 0 || e.target.closest('.intro, .theme-switch')) return // keyboard, skipping the intro, or day/night (it has its own animation)
+    if (e.detail === 0 || e.target.closest('.intro, .theme-switch, .card, .bars, .stats li, .gh-stats li, .grid article')) return // keyboard, skipping the intro, day/night, or a card (the burst would cover its text)
     const { clientX: x, clientY: y } = e
     const now = performance.now()
     combo = now - clicked < 700 ? combo + 1 : 0
