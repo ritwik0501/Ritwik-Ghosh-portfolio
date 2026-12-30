@@ -62,6 +62,21 @@ function softFlake() {
   return canvas
 }
 
+// What a flake melts into: a faint haze with no solid middle, so it never reads as a ball.
+function mistFlake() {
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = 64
+  const ctx = canvas.getContext('2d')
+  const haze = ctx.createRadialGradient(32, 32, 0, 32, 32, 32)
+  haze.addColorStop(0, 'rgb(215 232 255 / .6)')
+  haze.addColorStop(0.4, 'rgb(180 208 243 / .3)')
+  haze.addColorStop(0.7, 'rgb(160 195 238 / .1)')
+  haze.addColorStop(1, 'rgb(150 190 235 / 0)')
+  ctx.fillStyle = haze
+  ctx.fillRect(0, 0, 64, 64)
+  return canvas
+}
+
 // Each crystal has six identical arms. The designs differ in branches, tips and centre.
 const CRYSTALS = [
   { branches: [[-12, 8], [-20, 6]] }, // fern
@@ -136,6 +151,12 @@ function wearCap() {
   photo.append(cap)
 }
 
+// 0 before `from`, 1 after `to`, easing in and out very gently between.
+const ramp = (from, to, value) => {
+  const x = Math.min(Math.max((value - from) / (to - from), 0), 1)
+  return x * x * x * (x * (x * 6 - 15) + 10)
+}
+
 export function addFestive() {
   const today = new Date()
   const season = today.getMonth() === 11 || (today.getMonth() === 0 && today.getDate() <= 6)
@@ -152,13 +173,14 @@ export function addFestive() {
   const ctx = canvas.getContext('2d')
 
   const soft = softFlake()
+  const mist = mistFlake()
   // Each design twice: blue for the pale page, near white for the night one.
   const crystals = CRYSTALS.map((design) => ['#7fade4', '#eaf2ff'].map((color) => crystalFlake(design, color)))
   // Three sizes: [share of all flakes, smallest, range, fall speed, opacity].
   const SIZES = [
-    [0.55, 3, 4, 24, 0.6], // small: soft specks
-    [0.33, 9, 6, 38, 0.85], // medium
-    [0.12, 20, 12, 54, 1], // big
+    [0.55, 2, 3, 24, 0.6], // small: soft specks
+    [0.33, 6, 4, 36, 0.85], // medium
+    [0.12, 12, 7, 48, 1], // big
   ]
   const flake = (anywhere) => {
     let pick = Math.random()
@@ -213,11 +235,21 @@ export function addFestive() {
       if (f.y > innerHeight + 40) flakes[i] = flake(false)
       else if (f.x < -20) f.x += innerWidth + 40
       else if (f.x > innerWidth + 20) f.x -= innerWidth + 40
+      // On the way down a flake loses its sharp arms, turns into a soft puff and melts into the page.
+      const depth = f.y / innerHeight
+      const melt = ramp(0.15, 0.95, depth)
+      const alpha = f.alpha * ramp(-0.05, 0.15, depth) * (1 - ramp(0.3, 1.05, depth))
+      if (alpha <= 0.01) continue
+      const tone = isDark() ? 1 : 0
+      const image = f.image[tone]
       ctx.save()
-      ctx.globalAlpha = f.alpha
       ctx.translate(f.x + Math.sin(t * f.rate + f.phase) * f.sway, f.y)
       ctx.rotate(t * f.spin + f.phase)
-      ctx.drawImage(f.image[isDark() ? 1 : 0], -f.size / 2, -f.size / 2, f.size, f.size)
+      ctx.globalAlpha = alpha * (1 - melt)
+      ctx.drawImage(image, -f.size / 2, -f.size / 2, f.size, f.size)
+      const puff = f.size * (1 + melt * 1.2)
+      ctx.globalAlpha = alpha * melt
+      ctx.drawImage(mist, -puff / 2, -puff / 2, puff, puff)
       ctx.restore()
     }
     ctx.imageSmoothingEnabled = false // Santa stays crisp pixel art

@@ -132,7 +132,7 @@ export function enableCodeRain() {
   }
 
   addEventListener('click', (e) => {
-    if (e.detail === 0 || e.target.closest('.intro')) return // keyboard activation, or skipping the intro
+    if (e.detail === 0 || e.target.closest('.intro, .theme-switch')) return // keyboard, skipping the intro, or day/night (it has its own animation)
     const { clientX: x, clientY: y } = e
     const now = performance.now()
     combo = now - clicked < 700 ? combo + 1 : 0

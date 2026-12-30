@@ -67,7 +67,7 @@ export function startDots() {
   if (calm) return
 
   addEventListener('click', (e) => {
-    if (e.detail === 0 || e.target.closest('.intro')) return // keyboard activation, or skipping the intro
+    if (e.detail === 0 || e.target.closest('.intro, .theme-switch')) return // keyboard, skipping the intro, or day/night (it has its own animation)
     ripples = [...ripples.slice(-5), { x: e.clientX, y: e.clientY, start: performance.now() }]
   })
   addEventListener('pointermove', (e) => Object.assign(pointer, { x: e.clientX, y: e.clientY }))

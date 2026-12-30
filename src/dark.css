@@ -38,3 +38,27 @@
 [data-theme='dark'] .post code { background: #ffffff1a; }
 [data-theme='dark'] .post pre { background: #000000a6; }
 [data-theme='dark'] .post pre code { background: none; }
+
+/* Switching between day and night: the new theme spreads from where the sun or moon rises, with a soft edge. */
+@property --reveal { syntax: '<length>'; inherits: false; initial-value: 0px; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) {
+  mask-image: radial-gradient(circle at var(--sun-x) var(--sun-y), #000 var(--reveal), transparent calc(var(--reveal) + 320px));
+  animation: theme-reveal 1.8s cubic-bezier(.45, 0, .35, 1) both;
+}
+/* The old sky stays fully in place underneath until the new one has covered it. */
+::view-transition-old(root) { animation: theme-hold 1.8s both; }
+@keyframes theme-reveal { from { --reveal: -320px; } to { --reveal: var(--sun-far); } }
+@keyframes theme-hold { from, to { opacity: 1; } }
+
+/* The sun and moon trade places on an arc around the bottom of the screen. */
+.sky-swap { position: fixed; inset: 0; z-index: 12; overflow: hidden; pointer-events: none; view-transition-name: sky; }
+::view-transition-group(sky), ::view-transition-new(sky) { animation: none; }
+.orbit { position: absolute; left: 50%; top: 100%; width: 0; height: 0; animation: 1.8s cubic-bezier(.45, 0, .35, 1) both; }
+.celestial { position: absolute; width: 120px; height: 120px; left: -60px; top: calc(-78vh - 60px); image-rendering: pixelated; }
+.celestial.sun { filter: drop-shadow(0 0 18px #ffb52e) drop-shadow(0 0 48px #ffb52e99); }
+.celestial.moon { filter: drop-shadow(0 0 16px #b9c6ff) drop-shadow(0 0 44px #8fa2ff99); }
+.orbit.setting { animation-name: sky-set; }
+.orbit.rising { animation-name: sky-rise; }
+@keyframes sky-set { from { transform: rotate(0deg); opacity: 0; } 15% { opacity: 1; } to { transform: rotate(105deg); opacity: 0; } }
+@keyframes sky-rise { from { transform: rotate(-105deg); opacity: 1; } 75% { opacity: 1; } to { transform: rotate(0deg); opacity: 0; } }
