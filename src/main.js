@@ -40,7 +40,7 @@ document.querySelector('#app').innerHTML = `
     <div class="split">
       <div>
         <p class="bio">${profile.bio}</p>
-        <ul class="chips"><li>Techno-curious</li><li>Problem Solver</li></ul>
+        <ul class="chips"><li>Techno-curious</li><li>Problem Solver</li><li>Pixel Perfectionist</li></ul>
         <p class="socials">
           <a href="${profile.github}" ${external}>GitHub</a>
           <a href="${profile.linkedin}" ${external}>LinkedIn</a>
